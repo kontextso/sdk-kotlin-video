@@ -340,12 +340,13 @@ class ParityPayloadsTest {
         }
     }
 
-    @Test fun anErrorItemIsSummarizedByTitleThenDetailThenCode() {
+    @Test fun anErrorItemIsSummarizedByTitleAndDetailElseCode() {
         fun summaries(items: String) = ErrorResponse.parse("""{"errors": $items}""").map { it.summary }
-        assertEquals(listOf("T"), summaries("""[{"title": "T", "detail": "D", "code": "C"}]"""))
+        assertEquals(listOf("T: D"), summaries("""[{"title": "T", "detail": "D", "code": "C"}]"""))
+        assertEquals(listOf("T"), summaries("""[{"title": "T", "code": "C"}]"""))
         assertEquals(listOf("D"), summaries("""[{"detail": "D", "code": "C"}]"""))
         assertEquals(listOf("C"), summaries("""[{"code": "C"}]"""))
-        assertEquals(listOf(""), summaries("""[{"title": "", "detail": "D"}]"""), "an empty title as it is")
+        assertEquals(listOf(": D"), summaries("""[{"title": "", "detail": "D"}]"""), "an empty title as it is")
         assertEquals(listOf(null), summaries("[{}]"))
         assertTrue(summaries("""[{"title": "T"}, "junk"]""").isEmpty(), "a non-object entry fails the body")
     }

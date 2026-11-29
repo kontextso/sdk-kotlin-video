@@ -5,16 +5,17 @@ package so.kontext.video.internal.payloads
  * a missing, null or wrongly typed field is `null`, so an item with less than the contract still reaches the log.
  * The list itself is not: an entry that is not an object fails the whole body, which then counts as none, and the
  * client reports the HTTP status alone, which still decides everything. The SDK acts on no code today; the item
- * goes to the log as its `title`, else `detail`, else `code`. As the Swift SDK's `ErrorResponse`.
+ * goes to the log as its `title` and `detail`, else its `code`. As the Swift SDK's `ErrorResponse`.
  */
 internal object ErrorResponse {
     class Item(val status: String?, val code: String?, val title: String?, val detail: String?) {
         /**
-         * The item as one log phrase; `null` when the server sent none of the three. The first one present wins
-         * even when it is empty, on purpose: the contract always sets `title`, so an empty one is a server bug, and
-         * `HTTP 400: ` in the log shows it where a quiet fallback to `detail` would hide it.
+         * The item as one log phrase; `null` when the server sent none of the three. The title is the kind of
+         * problem and the detail what is wrong this time (the field of a refused request), so both are shown,
+         * `title: detail`; the code stands in when there is neither. An empty title is shown as it is, on purpose:
+         * the contract always sets `title`, so an empty one is a server bug the log should show.
          */
-        val summary: String? get() = title ?: detail ?: code
+        val summary: String? get() = if (title != null && detail != null) "$title: $detail" else title ?: detail ?: code
     }
 
     /** The items of an error body; empty when it is not one. */
