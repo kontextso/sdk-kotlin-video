@@ -180,15 +180,16 @@ class FrameMessagesTest {
         assertEquals("clamped to a day", 86_400_000, (events.last() as FrameEvent.Complete).playheadMillis)
     }
 
-    @Test fun onScreenTheVideoMomentsArriveAndCloseOrSkipEndsThePage() {
+    @Test fun onScreenTheVideoMomentsArriveASkipKeepsThePageAndCloseEndsIt() {
         shown()
         send("video.start", "\"playhead\": 10")
         assertEquals(FrameEvent.VideoEvent.START, (events.single() as FrameEvent.Video).event)
         send("video.skip", "\"playhead\": 5000")
         assertEquals(5_000, (events.last() as FrameEvent.Skip).playheadMillis)
+        assertEquals("the end card shows", FramePhase.SHOWN, bridge.state)
+        send("ad.close")
         assertEquals(FramePhase.ENDED, bridge.state)
         val count = events.size
-        send("ad.close")
         send("ad.error")
         bridge.webView.webViewClient.onPageStarted(bridge.webView, "https://frames.test/again", null)
         bridge.webView.webViewClient.onRenderProcessGone(bridge.webView, io.mockk.mockk(relaxed = true))

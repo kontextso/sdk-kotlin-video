@@ -255,7 +255,7 @@ public final class so/kontext/video/KontextVideo$User {
 	public synthetic fun <init> (Lso/kontext/video/KontextVideo$User$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEmail ()Ljava/lang/String;
-	public final fun getEmailHash ()Ljava/lang/String;
+	public final fun getEmailSha256 ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -265,12 +265,12 @@ public final class so/kontext/video/KontextVideo$User$Builder {
 	public fun <init> (Ljava/lang/String;)V
 	public final fun build ()Lso/kontext/video/KontextVideo$User;
 	public final fun email (Ljava/lang/String;)Lso/kontext/video/KontextVideo$User$Builder;
-	public final fun emailHash (Ljava/lang/String;)Lso/kontext/video/KontextVideo$User$Builder;
+	public final fun emailSha256 (Ljava/lang/String;)Lso/kontext/video/KontextVideo$User$Builder;
 	public final fun getEmail ()Ljava/lang/String;
-	public final fun getEmailHash ()Ljava/lang/String;
+	public final fun getEmailSha256 ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 	public final fun setEmail (Ljava/lang/String;)V
-	public final fun setEmailHash (Ljava/lang/String;)V
+	public final fun setEmailSha256 (Ljava/lang/String;)V
 }
 
 public final class so/kontext/video/KontextVideo$User$Companion {

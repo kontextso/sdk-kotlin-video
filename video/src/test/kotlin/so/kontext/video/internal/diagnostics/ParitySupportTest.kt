@@ -416,7 +416,7 @@ class ParitySupportTest : ParityHarness() {
         initialize(debugOn)
         KontextVideo.user = User("canary-user-id") {
             email = "canary@viewer.test"
-            emailHash = "canary-hash"
+            emailSha256 = "canary-hash"
         }
         KontextVideo.regulatory = Regulatory {
             gdprConsent = "canary-tc-string"

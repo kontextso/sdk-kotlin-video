@@ -2,7 +2,8 @@
 
 ## 0.3.0
 ### Breaking
-* `KontextVideo.User.keywords` is removed (and `User.Builder.keywords`): a viewer is `id`, `email` and `emailHash`. Drop it from `User(id) { … }` and from the Java builder. A video's own `Content.keywords` stay.
+* `KontextVideo.User.keywords` is removed (and `User.Builder.keywords`): a viewer is `id`, `email` and `emailSha256`. Drop it from `User(id) { … }` and from the Java builder. A video's own `Content.keywords` stay.
+* `KontextVideo.User.emailHash` is renamed `emailSha256`, in `User(id) { … }`, in the Java builder (`emailSha256(...)`) and on the wire (`user.emailSha256`): the SHA-256 of the normalized address, 64 lowercase hex characters.
 * `AdFormat.PAUSE_FULLSCREEN` is removed: there are three formats, `OVERLAY`, `PAUSE` and `LINEAR`. A pause ad is a card at the top or bottom of the player, or covers the whole player; the server decides which for the publisher (the new `VideoAd.position` says it), and `format(AdFormat.PAUSE)` returns the one it answered. `show(container)` shows either, and nothing else changes: the ad that covers the whole player fills the container, ignores `insets`, and ends as before (Resume: `RESUMED`; the content playing again: `INTERRUPTED`; ✕: `CLOSED`). Replace `format(AdFormat.PAUSE_FULLSCREEN)` with `format(AdFormat.PAUSE)`, drop the case from a `when` over `AdFormat`, and resume the content on `RESUMED` for any pause ad.
 
 ### Added
@@ -14,6 +15,7 @@
 * A `pause` ad with position `fullscreen` is valid, and `sizes` sent with it are ignored; a pause card (`top`, `bottom`) still needs its `sizes`. An answer's entry for the format `pauseFullscreen` (an older server) is an unknown format, ignored as any other.
 * The example app has two pause videos, each on a page of its own: one whose pause ad is the whole player, one whose pause ad is a card.
 * Ads are asked for on `/v2/preload`; before, on `/v2/video/ads`. The request and the answer are the same.
+* A linear ad's Skip no longer ends the ad: the `skip` beacon fires, the page shows its end card, and closing that ends the ad with `EndReason.CLOSED` (`isCompleted` stays `false`). `SKIPPED` is left for a linear ad closed before its end with no end card.
 * A request the server refuses is logged with each error's `title` and `detail` (`invalid request body: video.id: …`); before, with the title alone.
 * The example app's pages are named after what they show: `bottomOverlay`, `topOverlay`, `linear`, `pause`, `pauseCard`.
 

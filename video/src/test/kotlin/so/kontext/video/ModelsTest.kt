@@ -50,20 +50,20 @@ class ModelsTest {
     }
 
     @Test fun userAndRegulatoryBuildBothWaysAndHidePersonalData() {
-        val user = User.Builder("u-1").email("a@b.test").emailHash("h").build()
+        val user = User.Builder("u-1").email("a@b.test").emailSha256("h").build()
         assertEquals(
             user,
             User("u-1") {
                 email = "a@b.test"
-                emailHash = "h"
+                emailSha256 = "h"
             },
         )
         assertFalse("u-1" in user.toString() || "a@b.test" in user.toString())
         assertTrue(user.emptyFields.isEmpty())
         assertEquals(
-            listOf("id", "emailHash"),
+            listOf("id", "emailSha256"),
             User("") {
-                emailHash = ""
+                emailSha256 = ""
             }.emptyFields,
         )
         val regulatory = Regulatory.Builder().gdpr(true).gdprConsent("tc").coppa(false).gpp("g").gppSid(listOf(2)).usPrivacy("1YNN").build()

@@ -44,6 +44,10 @@ internal class AdState {
     var isCompleted: Boolean = false
         private set
 
+    /** The viewer tapped a linear ad's Skip. Set by [markSkipped]. */
+    var isSkipped: Boolean = false
+        private set
+
     /** The `impression` beacon fired. Set by [markImpression]. */
     var hasImpression: Boolean = false
         private set
@@ -83,6 +87,11 @@ internal class AdState {
     /** The page said `loaded`. Once; never undone. */
     fun markLoaded() {
         isLoaded = true
+    }
+
+    /** The viewer skipped the video: its end card is on screen until they close it. Once; never undone. */
+    fun markSkipped() {
+        isSkipped = true
     }
 
     /** The creative ran to its end. Once; never undone. */

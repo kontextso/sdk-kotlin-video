@@ -69,7 +69,7 @@ class FrameStateTableTest {
             listOf("ad.click", link, "-", "-", "Click", "Click", "-"),
             listOf("ad.open", link, "-", "-", "Open", "Open", "-"),
             listOf("ad.close", "", "-", "-", "Close+end", "Close+end", "-"),
-            listOf("video.skip", "", "-", "-", "Skip+end", "Skip+end", "-"),
+            listOf("video.skip", "", "-", "-", "Skip", "Skip", "-"),
             listOf("video.start", "", "-", "-", "Video", "Video", "-"),
             listOf("video.firstQuartile", "", "-", "-", "-", "Video", "-"),
             listOf("video.midpoint", "", "-", "-", "-", "Video", "-"),

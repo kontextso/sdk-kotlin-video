@@ -65,7 +65,7 @@ class AdsRequestTest : SdkTest() {
         Environment.advertisingId = { "6d92078a-8246-4ba4-ae5b-76104861e7dc" }
         KontextVideo.user = User("kid-1") {
             email = "kid@example.com"
-            emailHash = "a".repeat(64)
+            emailSha256 = "a".repeat(64)
         }
         KontextVideo.regulatory = Regulatory { coppa = true }
         val body = make().body

@@ -101,7 +101,7 @@ class ParityRequestsTest : SdkTest() {
         Environment.advertisingId = { "6d92078a-8246-4ba4-ae5b-76104861e7dc" }
         KontextVideo.user = User("u1") {
             email = "kid@example.com"
-            emailHash = "h"
+            emailSha256 = "h"
         }
         KontextVideo.regulatory = Regulatory { coppa = true }
         val body = request().body

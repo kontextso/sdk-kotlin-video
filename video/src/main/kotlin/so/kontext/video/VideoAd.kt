@@ -614,9 +614,13 @@ public class VideoAd internal constructor(
                 }
             }
             is FrameEvent.Close -> closeByPage(event.reason)
-            is FrameEvent.Skip -> {
+            // Once: the page shows its end card and stays until the viewer closes it (`ad.close`, CLOSED).
+            is FrameEvent.Skip -> if (!state.isSkipped && !isCompleted) {
+                state.markSkipped()
+                state.markVideoPlaying(false)
+                meter?.countsTime = state.isVideoPlaying
                 tracker.record(event)
-                end(EndReason.SKIPPED)
+                Logger.info { "ad ${id.take(8)}: skipped" }
             }
             is FrameEvent.Video -> {
                 when (event.event) {
@@ -645,20 +649,22 @@ public class VideoAd internal constructor(
      *
      * ```
      *   what the viewer does (linear ad)        message        result
-     *   taps Skip, after the skip offset        ad.skip        `skip` beacon, SKIPPED
+     *   taps Skip, after the skip offset        video.skip     `skip` beacon; the end card shows, the ad goes on
+     *   closes the end card after a Skip        ad.close       `close` beacon, CLOSED
      *   taps Close before the video finished    ad.close       `skip` beacon, SKIPPED
      *   closes the end card after the video     ad.close       `close` beacon, CLOSED
      *   nothing: the video ended, no end card   ad.close       COMPLETED, no `close` (nobody closed anything)
      * ```
      *
      * For a video ad what counts is whether the viewer watched it to the end. Leaving early is a skip, through
-     * Skip or through Close alike, as video ad tracking counts it; `close` is for closing what already finished.
+     * Skip or through Close alike, as video ad tracking counts it; `close` is for closing the end card, after the
+     * video finished or after a Skip.
      * `isCompleted` is set only by the page's `complete` event, never by a close. Overlay and pause ads have no
      * "watch to the end": a close is CLOSED, or RESUMED when it resumed the content.
      */
     private fun closeByPage(reason: FrameEvent.CloseReason) {
         // Whether the ad is linear is a fact of the format, not of its screen.
-        val outcome = closeOutcome(reason, isLinear = format == AdFormat.LINEAR, isCompleted = isCompleted)
+        val outcome = closeOutcome(reason, isLinear = format == AdFormat.LINEAR, isCompleted = isCompleted, isSkipped = state.isSkipped)
         // The page ended itself because its creative ran to its end.
         if (outcome.completesAd) state.markCompleted()
         outcome.beacon?.let { tracker.fire(it) }
@@ -1007,7 +1013,10 @@ public class VideoAd internal constructor(
         /** The ad ended by itself: an overlay's duration elapsed; a linear ad without an end card ended after its video completed. */
         COMPLETED,
 
-        /** The viewer tapped a linear ad's Skip (or close) before the video ended. */
+        /**
+         * A linear ad left before its video ended, with no end card shown. A tap on Skip is not this: it shows the end
+         * card, and closing that is [CLOSED].
+         */
         SKIPPED,
 
         /** The viewer tapped the ad's close control: an overlay's or pause card's ✕ (the content stays paused), or a linear ad's end card ✕. */

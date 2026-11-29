@@ -430,19 +430,19 @@ class ParityPayloadsTest {
     @Test fun aUserIsSentExactlyAsGivenAndOnlyWhatIsSet() {
         val user = User("U-42") {
             email = "  Viewer.Name@Example.COM "
-            emailHash = "AbC123=="
+            emailSha256 = "AbC123=="
         }
         assertEquals(
-            Json.parseToJsonElement("""{"id": "U-42", "email": "  Viewer.Name@Example.COM ", "emailHash": "AbC123=="}"""),
+            Json.parseToJsonElement("""{"id": "U-42", "email": "  Viewer.Name@Example.COM ", "emailSha256": "AbC123=="}"""),
             user.toJson(),
         )
-        assertEquals(setOf("id", "emailHash"), User("u1") { emailHash = "abc" }.toJson().keys)
+        assertEquals(setOf("id", "emailSha256"), User("u1") { emailSha256 = "abc" }.toJson().keys)
         val empty = User("") {
             email = ""
-            emailHash = ""
+            emailSha256 = ""
         }
         assertEquals(setOf("id"), empty.toJson().keys, "the id always: a request is never made without one")
-        assertEquals(listOf("id", "email", "emailHash"), empty.emptyFields)
+        assertEquals(listOf("id", "email", "emailSha256"), empty.emptyFields)
         assertNotEquals(User("u1"), User("u2"))
     }
 

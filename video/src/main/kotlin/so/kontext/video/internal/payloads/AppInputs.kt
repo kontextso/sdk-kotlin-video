@@ -51,7 +51,7 @@ internal val User?.usable: User?
 
 /** Fields set to an empty string, which the request leaves out. */
 internal val User.emptyFields: List<String>
-    get() = listOf<Pair<String, String?>>("id" to id, "email" to email, "emailHash" to emailHash).filter { it.second?.isEmpty() == true }.map { it.first }
+    get() = listOf<Pair<String, String?>>("id" to id, "email" to email, "emailSha256" to emailSha256).filter { it.second?.isEmpty() == true }.map { it.first }
 
 /** The longest `page` or `variantId` the server takes. */
 internal const val MAX_NAME_LENGTH = 128
@@ -95,7 +95,7 @@ internal fun Content.Series.toJson(): JsonObject = buildJsonObject {
 internal fun User.toJson(): JsonObject = buildJsonObject {
     put("id", id)
     putIfNotNull("email", email?.takeIf { it.isNotEmpty() })
-    putIfNotNull("emailHash", emailHash?.takeIf { it.isNotEmpty() })
+    putIfNotNull("emailSha256", emailSha256?.takeIf { it.isNotEmpty() })
 }
 
 /** The `regulatory` object: the merged signals, absent fields left out. */

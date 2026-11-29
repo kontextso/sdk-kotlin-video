@@ -416,7 +416,7 @@ public object KontextVideo {
      * The viewer, as the publisher knows them: [id] is required, the rest optional. No demographics: OpenRTB 2.6
      * and AdCOM deprecated `user.yob` and `user.gender`; the identity fields are what buyers still read.
      *
-     * Kotlin: `KontextVideo.User("u-42") { emailHash = "…" }`. Java: `new KontextVideo.User.Builder("u-42").build()`.
+     * Kotlin: `KontextVideo.User("u-42") { emailSha256 = "…" }`. Java: `new KontextVideo.User.Builder("u-42").build()`.
      */
     public class User private constructor(builder: Builder) {
         /**
@@ -438,7 +438,7 @@ public object KontextVideo {
          * what we suggest. When [email] is set too, both are sent and the server matches on `email`. Never sent
          * for a child (`coppa`).
          */
-        public val emailHash: String? = builder.emailHash
+        public val emailSha256: String? = builder.emailSha256
 
         /**
          * Only `id` is required.
@@ -448,31 +448,31 @@ public object KontextVideo {
             /** [User.email]. */
             public var email: String? = null
 
-            /** [User.emailHash]. */
-            public var emailHash: String? = null
+            /** [User.emailSha256]. */
+            public var emailSha256: String? = null
 
             /** Sets [User.email]; returns this builder, for chaining. */
             public fun email(value: String?): Builder = apply { email = value }
 
-            /** Sets [User.emailHash]; returns this builder, for chaining. */
-            public fun emailHash(value: String?): Builder = apply { emailHash = value }
+            /** Sets [User.emailSha256]; returns this builder, for chaining. */
+            public fun emailSha256(value: String?): Builder = apply { emailSha256 = value }
 
             /** The [User], from the values set. */
             public fun build(): User = User(this)
         }
 
         override fun equals(other: Any?): Boolean =
-            other is User && id == other.id && email == other.email && emailHash == other.emailHash
+            other is User && id == other.id && email == other.email && emailSha256 == other.emailSha256
 
-        override fun hashCode(): Int = listOf(id, email, emailHash).hashCode()
+        override fun hashCode(): Int = listOf(id, email, emailSha256).hashCode()
 
         // No personal data in logs: the fields are only said to be set.
         override fun toString(): String =
-            "User(id=${said(id)}, email=${said(email)}, emailHash=${said(emailHash)})"
+            "User(id=${said(id)}, email=${said(email)}, emailSha256=${said(emailSha256)})"
 
         /** Builds one in Kotlin, with a block; Java uses the `Builder`. */
         public companion object {
-            /** `User("u-42") { emailHash = "…" }`. */
+            /** `User("u-42") { emailSha256 = "…" }`. */
             public operator fun invoke(id: String, block: Builder.() -> Unit = {}): User = Builder(id).apply(block).build()
         }
     }

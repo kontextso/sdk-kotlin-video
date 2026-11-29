@@ -796,11 +796,13 @@ class ParityLifecycleTest : SdkTest() {
         page(ad, "video.midpoint", """"playhead": 5000""")
         page(ad, "video.thirdQuartile", """"playhead": 7500""")
         page(ad, "video.skip", """"playhead": 8000""")
+        assertFalse("a skip leaves the end card on screen", ad.hasEnded)
+        page(ad, "ad.close")
         screen.pause().stop().destroy()
         assertEquals("linear ads have no view duration", moments, events)
         assertEquals("00%3A00%3A03.000", query(beacons.single { "e=pause" in it }, "aph"))
         assertEquals("00%3A00%3A08.000", query(beacons.single { "e=skip" in it }, "aph"))
-        assertEquals(listOf(VideoAd.EndReason.SKIPPED), recorder.reasons)
+        assertEquals(listOf(VideoAd.EndReason.CLOSED), recorder.reasons)
     }
 
     @Test fun anEndCardClickOnAnAdWithoutEndCardEntriesFiresTheCreativesClick() {
@@ -914,7 +916,7 @@ class ParityLifecycleTest : SdkTest() {
         assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, webView.layoutParams.width)
         assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, webView.layoutParams.height)
         page(ad, "video.start", """"playhead": 0""")
-        page(ad, "video.skip", """"playhead": 1000""")
+        page(ad, "ad.close")
         assertTrue("the ad finishes its screen", screen.get().isFinishing && screen.get().isEndingByAd)
         assertTrue(recorder.reasons.isEmpty())
         screen.pause().stop().destroy()
@@ -929,7 +931,7 @@ class ParityLifecycleTest : SdkTest() {
         page(ad, "video.start", """"playhead": 0""")
         // Something else finished the screen; it is still up (not stopped) when the ad ends.
         screen.get().finish()
-        page(ad, "video.skip", """"playhead": 1000""")
+        page(ad, "ad.close")
         assertTrue("the ad has ended", ad.hasEnded)
         assertTrue("onAdEnded waits for the screen to be gone", recorder.reasons.isEmpty())
         assertSame("the slot stays taken until then", ad, ScreenSlot.current)
@@ -1007,7 +1009,7 @@ class ParityLifecycleTest : SdkTest() {
         host.pause().stop()
         host.destroy() // a recreation, or the system reclaiming a screen behind: the app comes back to it
         assertFalse(ad.hasEnded)
-        page(ad, "video.skip", """"playhead": 6000""")
+        page(ad, "ad.close")
         screen.pause().stop().destroy()
         assertEquals(listOf(VideoAd.EndReason.SKIPPED), recorder.reasons)
     }
@@ -1023,7 +1025,7 @@ class ParityLifecycleTest : SdkTest() {
         assertTrue("no end while covered", recorder.reasons.isEmpty())
         assertFalse(ad.hasEnded)
         screen.restart().start().resume()
-        page(ad, "video.skip", """"playhead": 3000""")
+        page(ad, "ad.close")
         screen.pause().stop().destroy()
         idle(1_000)
         assertEquals("one terminal callback", listOf(VideoAd.EndReason.SKIPPED), recorder.reasons)

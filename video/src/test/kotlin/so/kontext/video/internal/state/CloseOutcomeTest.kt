@@ -27,7 +27,14 @@ class CloseOutcomeTest {
         assertEquals(CloseReason.entries.size * 2 * 2, table.map { it.first }.toSet().size, "every reason × format × completion")
         for ((given, expected) in table) {
             val (reason, linear, completed) = given
-            assertEquals(expected, closeOutcome(reason, linear, completed), "$reason linear=$linear completed=$completed")
+            assertEquals(expected, closeOutcome(reason, linear, completed, isSkipped = false), "$reason linear=$linear completed=$completed")
         }
+    }
+
+    @Test fun aLinearAdsEndCardClosedAfterASkipIsAClose() {
+        assertEquals(
+            CloseOutcome("close", EndReason.CLOSED),
+            closeOutcome(CloseReason.CLOSE, isLinear = true, isCompleted = false, isSkipped = true),
+        )
     }
 }

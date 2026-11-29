@@ -23,7 +23,9 @@ import so.kontext.video.internal.diagnostics.Logger
  *   message              loading         loaded          shown                       ended
  *   ad.loaded            Loaded          ignore          ignore                      ignore
  *   ad.click, ad.open    ignore          ignore          deliver, after a touch      ignore
- *   ad.close, video.skip ignore          ignore          endThenDeliver              ignore
+ *   ad.close             ignore          ignore          endThenDeliver              ignore
+ *   video.skip           ignore          ignore          deliver (once, and not      ignore
+ *                                                        after complete)
  *   video.start          ignore          ignore          deliver                     ignore
  *   video.mute, unmute   ignore          ignore          deliver                     ignore
  *   other video.*        ignore          ignore          deliver after video.start   ignore
@@ -63,7 +65,7 @@ internal class FrameProtocol(
         /** [event] goes to the ad. */
         class Deliver(val event: FrameEvent) : Step()
 
-        /** The page ended itself (close, skip, error): the bridge tears the page down, then [event] goes to the ad. */
+        /** The page ended itself (close, error): the bridge tears the page down, then [event] goes to the ad. */
         class EndThenDeliver(val event: FrameEvent) : Step()
     }
 
@@ -82,10 +84,10 @@ internal class FrameProtocol(
     private var isVideoStarted = false
 
     /**
-     * `video.complete` was delivered: the video is over, and only the viewer's mute and unmute still count. A late
+     * `video.complete` or `video.skip` was delivered: the video is over, and only the viewer's mute and unmute still count. A late
      * resume or start would restart the video's dwell and fire pause and resume beacons for a video that ended.
      */
-    private var isVideoCompleted = false
+    private var isVideoOver = false
 
     /** The highest playhead a page may report, in milliseconds: the video's duration and the grace, or a day. */
     private val playheadLimitMillis = videoDurationMillis?.let { it.coerceAtLeast(0) + PLAYHEAD_GRACE_MILLIS } ?: DAY_MILLIS
@@ -120,13 +122,20 @@ internal class FrameProtocol(
             }
             "ad.click", "ad.open" -> click(message, now)
             "ad.close" -> endIfShown(FrameEvent.Close(FrameEvent.CloseReason.from(message.reason)))
-            "video.skip" -> endIfShown(FrameEvent.Skip(playhead))
+            // The page stays: it shows its end card, and the card's close ends the ad. The video is over, as after
+            // its complete: only mute and unmute count from here.
+            "video.skip" -> if (state == FramePhase.SHOWN && !isVideoOver) {
+                isVideoOver = true
+                Step.Deliver(FrameEvent.Skip(playhead))
+            } else {
+                Step.Ignore
+            }
             "video.complete" -> when {
                 state != FramePhase.SHOWN -> Step.Ignore
                 !isVideoStarted -> beforeStart(type)
-                isVideoCompleted -> Step.Ignore
+                isVideoOver -> Step.Ignore
                 else -> {
-                    isVideoCompleted = true
+                    isVideoOver = true
                     Step.Deliver(FrameEvent.Complete(playhead))
                 }
             }
@@ -188,7 +197,7 @@ internal class FrameProtocol(
         }
     }
 
-    /** The page's own end (close, skip): only on screen. */
+    /** The page's own end (close): only on screen. */
     private fun endIfShown(event: FrameEvent): Step {
         if (state != FramePhase.SHOWN) return Step.Ignore
         state = FramePhase.ENDED
@@ -202,7 +211,7 @@ internal class FrameProtocol(
     private fun progress(message: FrameMessage): Step {
         if (state != FramePhase.SHOWN) return Step.Ignore
         if (!isVideoStarted) return beforeStart(message.type)
-        if (isVideoCompleted) return Step.Ignore
+        if (isVideoOver) return Step.Ignore
         val offset = message.offset
         if (offset == null || offset !in 0.0..maxOf(DAY_MILLIS, playheadLimitMillis).toDouble()) {
             return drop("video.progress with a malformed offset dropped", "progress.offset")
@@ -217,7 +226,7 @@ internal class FrameProtocol(
     private fun video(event: FrameEvent.VideoEvent, type: String, playhead: Long): Step {
         when (event) {
             FrameEvent.VideoEvent.MUTE, FrameEvent.VideoEvent.UNMUTE -> Unit
-            else -> if (isVideoCompleted) return Step.Ignore
+            else -> if (isVideoOver) return Step.Ignore
         }
         when (event) {
             FrameEvent.VideoEvent.START -> isVideoStarted = true
