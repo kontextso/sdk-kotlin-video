@@ -23,16 +23,19 @@ data class Video(
     companion object {
         /** The home list, in this order. */
         val all = listOf(
-            Video("demo-overlay", "Revenge of the Heiress", AdFormat.OVERLAY, "freeEpisodes",
+            Video("demo-overlay", "Revenge of the Heiress", AdFormat.OVERLAY, "bottomOverlay",
                 Color.rgb(255, 87, 34), "An overlay after 3 s of playing; pausing ends it"),
-            Video("demo-overlay-top", "Midnight Vows", AdFormat.OVERLAY, "freeEpisodesTop",
+            Video("demo-overlay-top", "Midnight Vows", AdFormat.OVERLAY, "topOverlay",
                 Color.rgb(255, 193, 7),
                 "An overlay after 3 s of playing, placed as its page's configuration says (the top, for example); pausing ends it"),
-            Video("demo-linear", "The CEO's Secret", AdFormat.LINEAR, "unlock",
+            Video("demo-linear", "The CEO's Secret", AdFormat.LINEAR, "linear",
                 Color.rgb(156, 39, 176), "A linear ad after 3 s of playing"),
-            Video("demo-pause", "Moonlit Contract", AdFormat.PAUSE, "firstEpisode",
+            Video("demo-pause", "Moonlit Contract", AdFormat.PAUSE, "pause",
                 Color.rgb(63, 81, 181),
-                "Tap to pause: a pause ad shows, a card or the whole player as its page's configuration says; tap again, or the ad's Resume, to play on"),
+                "Tap to pause: a pause ad shows, the whole player on this page; tap again, or the ad's Resume, to play on"),
+            Video("demo-pause-card", "Second Chance Bride", AdFormat.PAUSE, "pauseCard",
+                Color.rgb(0, 150, 136),
+                "Tap to pause: a pause ad shows, a card over the paused video on this page; tap again to play on"),
         )
 
         /**
