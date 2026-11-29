@@ -129,11 +129,12 @@ compileSdk 35. The older minimums above follow from the metadata and are not bui
 
 ## Running the example app
 
-The example talks to the production ad server with the publisher token you pass it (none is committed): five
+The example talks to the production ad server with its own token, `example-dev` (test ads only;
+`-PkontextPublisherToken=…` runs it with yours): five
 videos, one per format plus a second overlay at the top, each with its page.
 
 ```bash
-./gradlew :example:installDebug -PkontextPublisherToken=<your token>
+./gradlew :example:installDebug
 adb shell am start -n so.kontext.video.example/.MainActivity                    # the home screen
 adb shell am start -n so.kontext.video.example/.MainActivity --es video demo-overlay   # one video directly
 adb logcat -s KontextVideo

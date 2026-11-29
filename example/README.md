@@ -32,16 +32,16 @@ above the title and the status line.
 ## Run it
 
 ```bash
-./gradlew :example:installDebug -PkontextPublisherToken=<your token>
+./gradlew :example:installDebug
 adb shell am start -n so.kontext.video.example/.MainActivity                          # the home screen
 adb shell am start -n so.kontext.video.example/.MainActivity --es video demo-overlay  # one video directly
 adb shell am start -n so.kontext.video.example/.MainActivity --es video pause         # a format: its demo-<format> video
 adb logcat -s KontextVideo                                                            # the SDK's log
 ```
 
-It talks to the production ad server with your publisher token, from Kontext: pass it as above, or put
-`kontextPublisherToken=<your token>` in `~/.gradle/gradle.properties`. None is committed; without one the app
-runs and the server refuses its requests. An emulator needs 4 GB of RAM or more for ExoPlayer and a
+It talks to the production ad server with the example's own token, `example-dev`, which gets test ads only.
+To run it with your publisher token, from Kontext, add `-PkontextPublisherToken=<your token>` or put
+`kontextPublisherToken=<your token>` in `~/.gradle/gradle.properties`. An emulator needs 4 GB of RAM or more for ExoPlayer and a
 WebView at once.
 
 For Jetpack Compose, see `integrations/compose`; for a TTSDK player, `adapters/ttsdk`; for a Tencent Cloud Player, `adapters/txplayer`.

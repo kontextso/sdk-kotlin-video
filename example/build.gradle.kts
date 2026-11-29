@@ -13,9 +13,9 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-        // Your publisher token, never committed: `-PkontextPublisherToken=…` or `kontextPublisherToken=…` in
-        // ~/.gradle/gradle.properties. Without it the app runs, and the ad server refuses its requests.
-        val publisherToken = providers.gradleProperty("kontextPublisherToken").getOrElse("your-publisher-token")
+        // `example-dev` is this example's own token: it gets test ads only. To run with your publisher token:
+        // `-PkontextPublisherToken=…`, or `kontextPublisherToken=…` in ~/.gradle/gradle.properties.
+        val publisherToken = providers.gradleProperty("kontextPublisherToken").getOrElse("example-dev")
         buildConfigField("String", "PUBLISHER_TOKEN", "\"$publisherToken\"")
     }
 

@@ -8,7 +8,8 @@ import java.util.UUID
 class ExampleApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Your publisher token, from Kontext: `./gradlew :example:installDebug -PkontextPublisherToken=…`.
+        // The example's own token, `example-dev` (test ads only), unless the build names yours:
+        // `./gradlew :example:installDebug -PkontextPublisherToken=…`.
         KontextVideo.initialize(this, Configuration(BuildConfig.PUBLISHER_TOKEN) { logLevel = Configuration.LogLevel.DEBUG })
         // Every ads request names the viewer. This app has no accounts, so each install is one guest, with an id
         // of its own kept for the install; an app with accounts sets the account's id once the viewer logs in.
