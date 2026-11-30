@@ -882,9 +882,13 @@ class VideoAdLifecycleTest : SdkTest() {
         page(ad, "video.start", """"playhead": 0""")
         page(ad, "video.progress", """"offset": 5000, "playhead": 5000""")
         page(ad, "video.skip", """"playhead": 12000""")
+        page(ad, "video.skip", """"playhead": 12000""")
+        assertFalse("a skip leaves the end card on screen", ad.hasEnded)
+        page(ad, "ad.close")
         screen.pause().stop().destroy()
-        assertEquals(listOf("p5", "p10", "skip"), events)
-        assertEquals(listOf(VideoAd.EndReason.SKIPPED), recorder.reasons)
+        assertEquals("one skip, and the close of the end card is no second one", listOf("p5", "p10", "skip"), events)
+        assertEquals(listOf(VideoAd.EndReason.CLOSED), recorder.reasons)
+        assertFalse(ad.isCompleted)
     }
 
     @Test fun aLinearScreenTakenAwayInterruptsTheAd() {

@@ -7,7 +7,7 @@ package so.kontext.video.internal.frame
  *
  * ```
  * LOADING ──ad.loaded──► LOADED ──show──► SHOWN
- *    └──────────────────────┴───────────────┴──► ENDED   (an error, the page's close or skip, the SDK's hide)
+ *    └──────────────────────┴───────────────┴──► ENDED   (an error, the page's close, the SDK's hide)
  * ```
  */
 internal enum class FramePhase { LOADING, LOADED, SHOWN, ENDED }

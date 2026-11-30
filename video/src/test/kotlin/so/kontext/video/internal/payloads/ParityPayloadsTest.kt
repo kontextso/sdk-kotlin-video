@@ -190,7 +190,7 @@ class ParityPayloadsTest {
         assertEquals(600_000L, ad.expiresMillis)
         assertEquals(VideoAd.Price(5.5, "EUR"), ad.price)
         assertEquals("https://frames.test/v2/frame/ad-2", ad.frameUrl)
-        assertEquals(AdPayload.Position.TOP, ad.position)
+        assertEquals(VideoAd.Position.TOP, ad.position)
         assertEquals(listOf(AdPayload.Size(300, 250, isScalable = false)), ad.sizes)
         assertNull(ad.durationMillis)
         assertNull(ad.skipOffsetMillis)
@@ -340,12 +340,13 @@ class ParityPayloadsTest {
         }
     }
 
-    @Test fun anErrorItemIsSummarizedByTitleThenDetailThenCode() {
+    @Test fun anErrorItemIsSummarizedByTitleAndDetailElseCode() {
         fun summaries(items: String) = ErrorResponse.parse("""{"errors": $items}""").map { it.summary }
-        assertEquals(listOf("T"), summaries("""[{"title": "T", "detail": "D", "code": "C"}]"""))
+        assertEquals(listOf("T: D"), summaries("""[{"title": "T", "detail": "D", "code": "C"}]"""))
+        assertEquals(listOf("T"), summaries("""[{"title": "T", "code": "C"}]"""))
         assertEquals(listOf("D"), summaries("""[{"detail": "D", "code": "C"}]"""))
         assertEquals(listOf("C"), summaries("""[{"code": "C"}]"""))
-        assertEquals(listOf(""), summaries("""[{"title": "", "detail": "D"}]"""), "an empty title as it is")
+        assertEquals(listOf(": D"), summaries("""[{"title": "", "detail": "D"}]"""), "an empty title as it is")
         assertEquals(listOf(null), summaries("[{}]"))
         assertTrue(summaries("""[{"title": "T"}, "junk"]""").isEmpty(), "a non-object entry fails the body")
     }
@@ -429,26 +430,19 @@ class ParityPayloadsTest {
     @Test fun aUserIsSentExactlyAsGivenAndOnlyWhatIsSet() {
         val user = User("U-42") {
             email = "  Viewer.Name@Example.COM "
-            emailHash = "AbC123=="
-            keywords = listOf("Romance", " CEO ")
+            emailSha256 = "AbC123=="
         }
         assertEquals(
-            Json.parseToJsonElement("""{"id": "U-42", "email": "  Viewer.Name@Example.COM ", "emailHash": "AbC123==", "keywords": ["Romance", " CEO "]}"""),
+            Json.parseToJsonElement("""{"id": "U-42", "email": "  Viewer.Name@Example.COM ", "emailSha256": "AbC123=="}"""),
             user.toJson(),
         )
-        assertEquals(
-            Json.parseToJsonElement("""{"id": "u1", "keywords": []}"""),
-            User("u1") {
-                keywords = emptyList()
-            }.toJson(),
-        )
-        assertEquals(setOf("id", "emailHash"), User("u1") { emailHash = "abc" }.toJson().keys)
+        assertEquals(setOf("id", "emailSha256"), User("u1") { emailSha256 = "abc" }.toJson().keys)
         val empty = User("") {
             email = ""
-            emailHash = ""
+            emailSha256 = ""
         }
         assertEquals(setOf("id"), empty.toJson().keys, "the id always: a request is never made without one")
-        assertEquals(listOf("id", "email", "emailHash"), empty.emptyFields)
+        assertEquals(listOf("id", "email", "emailSha256"), empty.emptyFields)
         assertNotEquals(User("u1"), User("u2"))
     }
 
@@ -519,6 +513,7 @@ class ParityPayloadsTest {
             "frequencyCap" to NoFillReason.FrequencyCap,
             "geoRestricted" to NoFillReason.GeoRestricted,
             "temporaryError" to NoFillReason.TemporaryError,
+            "invalidTraffic" to NoFillReason.InvalidTraffic,
             "alreadyUsed" to NoFillReason.AlreadyUsed,
             "unknown" to NoFillReason.Unknown,
         )

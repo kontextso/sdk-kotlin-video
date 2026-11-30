@@ -50,7 +50,7 @@ class FrameProtocolTableTest {
             listOf("ad.click", link, "ignore", "ignore", "Click", "Click", "Click", "ignore"),
             listOf("ad.open", link, "ignore", "ignore", "Open", "Open", "Open", "ignore"),
             listOf("ad.close", "", "ignore", "ignore", "end+Close", "end+Close", "end+Close", "ignore"),
-            listOf("video.skip", "", "ignore", "ignore", "end+Skip", "end+Skip", "end+Skip", "ignore"),
+            listOf("video.skip", "", "ignore", "ignore", "Skip", "Skip", "ignore", "ignore"),
             listOf("video.start", "", "ignore", "ignore", "Video", "Video", "ignore", "ignore"),
             listOf("video.firstQuartile", "", "ignore", "ignore", "drop!video.beforeStart", "Video", "ignore", "ignore"),
             listOf("video.pause", "", "ignore", "ignore", "drop!video.beforeStart", "Video", "ignore", "ignore"),
