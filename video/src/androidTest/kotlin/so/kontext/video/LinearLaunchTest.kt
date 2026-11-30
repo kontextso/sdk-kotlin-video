@@ -97,7 +97,7 @@ class LinearLaunchTest {
                 linear.show(host)
             }
             assertTrue("the ad's screen covered the host", host.paused.await(10, TimeUnit.SECONDS))
-            instrumentation.waitForIdleSync()
+            settle()
             assertEquals("an app-started screen is not the user leaving", 0, host.leaveHints)
         } finally {
             main { ad?.end(VideoAd.EndReason.INTERRUPTED) }
@@ -147,7 +147,7 @@ class LinearLaunchTest {
         val ended = CountDownLatch(1)
         var ad: VideoAd? = null
         try {
-            instrumentation.waitForIdleSync()
+            settle()
             main {
                 ad = linearAd().also {
                     it.listener = object : VideoAdListener {
@@ -163,15 +163,21 @@ class LinearLaunchTest {
                 screen = resumedLinearScreen()
             }
             assertTrue("the ad's screen came up", screen != null)
-            instrumentation.waitForIdleSync()
-            Thread.sleep(500) // a rotation would show by now
-            instrumentation.waitForIdleSync()
             var orientation = 0
             var wide = false
-            main {
-                orientation = screen!!.resources.configuration.orientation
-                wide = screen.window.decorView.width > screen.window.decorView.height
+            val readLayout = {
+                main {
+                    orientation = screen!!.resources.configuration.orientation
+                    wide = screen.window.decorView.width > screen.window.decorView.height
+                }
             }
+            // Laid out in landscape within 10 seconds, and still so after a moment: a rotation would show by then.
+            waitFor {
+                readLayout()
+                if (orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE && wide) { Unit } else { null }
+            }
+            settle()
+            readLayout()
             assertEquals("the ad follows the app's landscape screen", android.content.res.Configuration.ORIENTATION_LANDSCAPE, orientation)
             assertTrue("laid out wide", wide)
         } finally {
@@ -215,11 +221,11 @@ class LinearLaunchTest {
                 }
             }
             assertTrue("the ad's screen covered the host", host.paused.await(10, TimeUnit.SECONDS))
-            instrumentation.waitForIdleSync()
+            settle()
             main { host.finish() } // the app closes the screen that started the ad
             assertTrue("the ad ended", ended.await(10, TimeUnit.SECONDS))
             assertEquals(VideoAd.EndReason.INTERRUPTED, endReason)
-            instrumentation.waitForIdleSync()
+            waitFor { if (resumedLinearScreen() == null) { Unit } else { null } }
             assertEquals("its screen closed", null, resumedLinearScreen())
         } finally {
             main {
@@ -258,8 +264,7 @@ class LinearLaunchTest {
             assertEquals("resumed, nothing over it", false, covered)
             // A dialog over the ad: the screen stays resumed, the viewer sees the ad around it.
             main { dialog = android.app.AlertDialog.Builder(screen).setMessage("a question").show() }
-            instrumentation.waitForIdleSync()
-            Thread.sleep(500)
+            settle()
             main { covered = screen!!.isCovered }
             assertEquals("a dialog does not cover", false, covered)
             main { dialog?.dismiss() }
@@ -273,7 +278,7 @@ class LinearLaunchTest {
                 found
             }
             assertTrue("the cover came up", cover != null)
-            instrumentation.waitForIdleSync()
+            settle()
             main {
                 covered = screen!!.isCovered
                 ad!!.meter!!.tick()
@@ -296,6 +301,17 @@ class LinearLaunchTest {
                 Environment.reset()
             }
         }
+    }
+
+    /**
+     * settle gives the screen a moment to finish what is queued, with a limit.
+     * Not `waitForIdleSync()`: that waits for the main thread to go idle, and it never does while an ad's page
+     * keeps drawing (seen on the Android 8.0 emulator), so the test hung until the job's time limit.
+     */
+    private fun settle() {
+        main { }
+        Thread.sleep(500)
+        main { }
     }
 
     private fun <T> waitFor(find: () -> T?): T? {
